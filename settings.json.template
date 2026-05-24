@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "defaultMode": "acceptEdits"
+  },
+  "model": "sonnet",
+  "statusLine": {
+    "type": "command",
+    "command": "bash __CLAUDE_DIR__/statusline-command.sh"
+  },
+  "alwaysThinkingEnabled": true
+}
