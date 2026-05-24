@@ -1,6 +1,6 @@
 # claude_files
 
-A version-controlled library of Claude Code guidance files. It provides a global baseline configuration, reusable behaviour modules, skills, and a template for bootstrapping new repositories — all wired into Claude Code via symlinks.
+A version-controlled library of Claude Code guidance files. It provides a global baseline configuration, reusable behaviour modules, skills, and a template for bootstrapping new repositories — cloned directly as `~/.claude`.
 
 ---
 
@@ -13,19 +13,18 @@ Claude Code loads guidance from `~/.claude/CLAUDE.md` and any repository-level `
 ## Repository Structure
 
 ```
-claude_files/
-├── CLAUDE.md                   # Global baseline — symlinked to ~/.claude/CLAUDE.md
-├── statusline-command.sh       # Status line renderer — symlinked to ~/.claude/statusline-command.sh
+~/.claude/   (this repository)
+├── CLAUDE.md                   # Global baseline configuration
+├── statusline-command.sh       # Status line renderer
 ├── settings.json.template      # Claude Code settings template (path-substituted on setup)
-├── setup-symlinks.sh           # Move-in setup: creates symlinks and generates settings.json
-├── .gitignore                  # Excludes .claude/ session logs
-├── commands/                   # Symlinked to ~/.claude/commands/
+├── .gitignore                  # Excludes all Claude Code runtime data
+├── commands/
 │   ├── constraints.md          # /constraints — display and accept active constraints
 │   ├── branch.md               # /branch     — create a GitLab Flow branch
 │   ├── pr.md                   # /pr         — create a pull request
 │   ├── review.md               # /review     — structured code review (on demand)
 │   └── new-repo.md             # /new-repo   — scaffold a new repository
-├── modules/                    # Symlinked to ~/.claude/modules/
+├── modules/
 │   ├── commands/CLAUDE.md      # Command presentation and session log spec
 │   ├── code-review/CLAUDE.md   # Code review criteria (loaded on demand via /review)
 │   ├── code-style/CLAUDE.md    # Style and linting standards per language
@@ -44,21 +43,36 @@ claude_files/
 
 ---
 
-## Move-in Setup
+## Setup
 
-Run once after cloning on a fresh machine, container, or VM:
+Clone this repository directly as your `~/.claude` directory.
+
+### Fresh machine (`~/.claude` does not exist)
 
 ```bash
-git clone <repo-url> ~/projects/claude_files
-chmod +x ~/projects/claude_files/setup-symlinks.sh
-~/projects/claude_files/setup-symlinks.sh
+git clone https://github.com/robertbrodie/claude_files.git ~/.claude
+sed "s|__CLAUDE_DIR__|$HOME/.claude|g" ~/.claude/settings.json.template > ~/.claude/settings.json
 ```
 
-The script creates all symlinks into `~/.claude/` and generates `~/.claude/settings.json` from the template. Re-running is safe unless `~/.claude/commands/` exists as a real directory — in that case remove it first:
+### Machine with an existing `~/.claude`
+
+If `~/.claude` already exists (Claude Code has run before, or migrating from the old symlink-based setup):
 
 ```bash
-rm -rf ~/.claude/commands
-~/projects/claude_files/setup-symlinks.sh
+# Remove symlinks if present from the old setup
+rm -f ~/.claude/CLAUDE.md ~/.claude/statusline-command.sh
+rm -rf ~/.claude/commands ~/.claude/modules ~/.claude/templates
+
+# Initialise git inside the existing directory
+cd ~/.claude
+git init
+git remote add origin https://github.com/robertbrodie/claude_files.git
+git fetch origin
+git checkout -b main --track origin/main
+
+# Generate settings.json if not already present
+[[ ! -f ~/.claude/settings.json ]] && \
+  sed "s|__CLAUDE_DIR__|$HOME/.claude|g" ~/.claude/settings.json.template > ~/.claude/settings.json
 ```
 
 ### Post-setup (optional)
@@ -68,17 +82,6 @@ To suppress the dangerous-mode permission prompt, add the following to `~/.claud
 ```json
 "skipDangerousModePermissionPrompt": true
 ```
-
-### What the script deploys
-
-| Source | Destination | Method |
-|---|---|---|
-| `CLAUDE.md` | `~/.claude/CLAUDE.md` | Symlink |
-| `modules/` | `~/.claude/modules` | Symlink |
-| `templates/` | `~/.claude/templates` | Symlink |
-| `commands/` | `~/.claude/commands` | Symlink |
-| `statusline-command.sh` | `~/.claude/statusline-command.sh` | Symlink |
-| `settings.json.template` | `~/.claude/settings.json` | Generated (path substitution) |
 
 ---
 
@@ -137,7 +140,7 @@ Modules define detailed standards for specific concerns. Ten modules are auto-lo
 
 ## Skills (Commands)
 
-Custom Claude Code skills are stored in `commands/` and symlinked to `~/.claude/commands/`. New files added to `commands/` are automatically available without re-running setup.
+Custom Claude Code skills are stored in `commands/`. New files added to `commands/` are automatically available in new Claude Code sessions without any additional setup.
 
 | Skill | Description |
 |---|---|
@@ -204,5 +207,5 @@ cp ~/.claude/templates/base.md <repo>/CLAUDE.md
 ## Maintenance Notes
 
 - Update this README whenever a module, skill, or template is added, removed, or significantly changed
-- The `.claude/` directory is gitignored — it contains session logs only, do not commit it
+- Runtime data (settings.json, history.jsonl, credentials, projects/, sessions/, etc.) is gitignored — see `.gitignore` for the complete list
 - `settings.json` is generated on setup and is not committed — edit `settings.json.template` to change defaults

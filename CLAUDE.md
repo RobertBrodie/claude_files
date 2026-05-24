@@ -103,6 +103,6 @@ When no repository-level CLAUDE.md is present (ad-hoc or one-off tasks):
 
 ## Source of Truth
 
-This file is the root of the `claude_files` repository and is symlinked to `~/.claude/CLAUDE.md`. Edit it here directly — changes take effect immediately with no deploy step required.
+This file lives at `~/.claude/CLAUDE.md` — it is part of the `claude_files` repository, which is cloned directly as `~/.claude`. Edit it in place; changes take effect immediately with no deploy step required.
 
 See `README.md` for the full repository structure, module and template maintenance instructions, and the integration process for new repositories.
