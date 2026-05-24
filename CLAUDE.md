@@ -21,6 +21,7 @@ This file is symlinked to `~/.claude/CLAUDE.md` and is loaded by Claude Code in 
 | Dependencies     | Per `~/.claude/modules/dependencies/CLAUDE.md`                                    |
 | Environment      | Per `~/.claude/modules/environment/CLAUDE.md`                                     |
 | Code review      | On demand via `/review`. Per `~/.claude/modules/code-review/CLAUDE.md`            |
+| Sub-agents       | Use `haiku` for Explore agents and other read-only sub-tasks                       |
 
 ---
 
