@@ -1,1 +1,30 @@
+# Credentials and authentication
+.credentials.json
+
+# Runtime settings (machine-specific, generated from settings.json.template)
+settings.json
+settings.local.json
+
+# Session and history data
+history.jsonl
+stats-cache.json
+mcp-needs-auth-cache.json
+.last-cleanup
+
+# Runtime directories — all written by Claude Code, never versioned
+backups/
+cache/
+debug/
+file-history/
+ide/
+plans/
+plugins/
+projects/
+session-env/
+sessions/
+shell-snapshots/
+tasks/
+telemetry/
+
+# Session log written by Claude Code sessions operating within ~/.claude itself
 .claude/

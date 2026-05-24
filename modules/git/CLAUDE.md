@@ -28,19 +28,19 @@ Do not proceed with any git operations until both values are confirmed.
 
 ## Branching
 
-A GitFlow branching strategy is in use. The following branch types are defined:
+GitLab Flow is in use. The following branch types are defined:
 
-| Branch             | Purpose                                                              |
-|--------------------|----------------------------------------------------------------------|
-| `main`             | Production-ready code. No direct commits.                            |
-| `develop`          | Integration branch. All completed features merge here via PR.        |
-| `feature/<name>`   | New work. Branch from `develop`. PR back to `develop`.               |
-| `release/<x.y.z>` | Release prep. Branch from `develop`. Merge to `main` and `develop`.  |
-| `hotfix/<x.y.z>`  | Urgent fix. Branch from `main`. Merge to `main` and `develop`.       |
+| Branch           | Purpose                                                               |
+|------------------|-----------------------------------------------------------------------|
+| `main`           | Production-ready code. No direct commits. All changes via PR.         |
+| `feature/<name>` | New work. Branch from `main`. PR back to `main`.                      |
+| `hotfix/<name>`  | Urgent fix. Branch from `main`. PR back to `main`.                    |
+
+Releases are marked with annotated tags on `main` (e.g. `v1.2.3`). No release branches.
 
 ### Branch Naming
 
-- Use lowercase and hyphens: `feature/add-login`, `hotfix/1.2.1`
+- Use lowercase and hyphens: `feature/add-login`, `hotfix/fix-null-pointer`
 - Keep names short and descriptive
 - Avoid generic names such as `fix`, `update`, or `changes`
 
@@ -50,7 +50,7 @@ Before beginning any new piece of work, prompt the user:
 
 > "Would you like to create a new branch for this work, or continue on the current branch?"
 
-Suggest the appropriate branch type based on the nature of the work.
+Suggest `feature/` for new functionality and `hotfix/` for urgent production fixes.
 
 ### Branch Scope
 
@@ -82,10 +82,24 @@ to prevent malformed data reaching the authentication layer.
 - One logical change per PR — do not bundle unrelated work
 - Title: concise summary matching the commit message style
 - Body: describe what changed, why, and how to test it
+- All PRs target `main`
 - Link to any relevant issue or ticket
+
+---
+
+## Releases
+
+Tag commits on `main` using annotated tags:
+
+```bash
+git tag -a v1.2.3 -m "Release v1.2.3"
+git push origin v1.2.3
+```
+
+Use semantic versioning: `MAJOR.MINOR.PATCH`.
 
 ---
 
 ## Flagging Violations
 
-If a direct commit to `main` or `master` is requested, refuse and explain the branch policy. Suggest the appropriate branch type before proceeding.
+If a direct commit to `main` is requested, refuse and explain the branch policy. Suggest the appropriate branch type before proceeding.

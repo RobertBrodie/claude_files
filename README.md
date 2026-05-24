@@ -1,6 +1,6 @@
 # claude_files
 
-A version-controlled library of Claude Code guidance files. It provides a global baseline configuration, reusable behaviour modules, and a template for bootstrapping new repositories — all wired into Claude Code via symlinks.
+A version-controlled library of Claude Code guidance files. It provides a global baseline configuration, reusable behaviour modules, skills, and a template for bootstrapping new repositories — cloned directly as `~/.claude`.
 
 ---
 
@@ -13,145 +13,199 @@ Claude Code loads guidance from `~/.claude/CLAUDE.md` and any repository-level `
 ## Repository Structure
 
 ```
-claude_files/
-├── CLAUDE.md               # Global baseline — symlinked to ~/.claude/CLAUDE.md
+~/.claude/   (this repository)
+├── CLAUDE.md                   # Global baseline configuration
+├── statusline-command.sh       # Status line renderer
+├── settings.json.template      # Claude Code settings template (path-substituted on setup)
+├── .gitignore                  # Excludes all Claude Code runtime data
 ├── commands/
-│   └── constraints.md      # /constraints skill — symlinked to ~/.claude/commands/constraints.md
-├── modules/                # Symlinked to ~/.claude/modules/
-│   ├── commands/
-│   │   └── CLAUDE.md       # Command presentation and session log spec
-│   ├── constraints/
-│   │   └── CLAUDE.md       # Active Constraints table format spec
-│   ├── code-review/
-│   │   └── CLAUDE.md       # Code review criteria and structure
-│   ├── code-style/
-│   │   └── CLAUDE.md       # Style and linting standards per language
-│   ├── constraints/
-│   │   └── CLAUDE.md       # Active Constraints table format spec
-│   ├── dependencies/
-│   │   └── CLAUDE.md       # Dependency management standards
-│   ├── documentation/
-│   │   └── CLAUDE.md       # Usage/help standards per language
-│   ├── environment/
-│   │   └── CLAUDE.md       # Configuration and environment management
-│   ├── git/
-│   │   └── CLAUDE.md       # Git identity, branching, commits, and PRs
-│   ├── logging/
-│   │   └── CLAUDE.md       # Session and application logging standards
-│   ├── error-handling/
-│   │   └── CLAUDE.md       # Error handling standards per language
-│   ├── security/
-│   │   └── CLAUDE.md       # Security standards and constraints
-│   └── testing/
-│       └── CLAUDE.md       # Unit test requirements
-├── setup-symlinks.sh       # One-time setup: creates symlinks into ~/.claude/
-├── .gitignore              # Excludes .claude/ session logs
+│   ├── constraints.md          # /constraints — display and accept active constraints
+│   ├── branch.md               # /branch     — create a GitLab Flow branch
+│   ├── pr.md                   # /pr         — create a pull request
+│   ├── review.md               # /review     — structured code review (on demand)
+│   └── new-repo.md             # /new-repo   — scaffold a new repository
+├── modules/
+│   ├── commands/CLAUDE.md      # Command presentation and session log spec
+│   ├── code-review/CLAUDE.md   # Code review criteria (loaded on demand via /review)
+│   ├── code-style/CLAUDE.md    # Style and linting standards per language
+│   ├── constraints/CLAUDE.md   # Active Constraints format spec (loaded on demand via /constraints)
+│   ├── dependencies/CLAUDE.md  # Dependency management standards
+│   ├── documentation/CLAUDE.md # Usage/help standards per language
+│   ├── environment/CLAUDE.md   # Configuration and environment management
+│   ├── error-handling/CLAUDE.md# Error handling standards per language
+│   ├── git/CLAUDE.md           # Git identity, GitLab Flow branching, commits, and PRs
+│   ├── logging/CLAUDE.md       # Session and application logging standards
+│   ├── security/CLAUDE.md      # Security standards and constraints
+│   └── testing/CLAUDE.md       # Unit test requirements
 └── templates/
-    └── base.md             # Template for bootstrapping a new repository
+    └── base.md                 # Template for bootstrapping a new repository
 ```
 
 ---
 
 ## Setup
 
-Run `setup-symlinks.sh` once after cloning to create all symlinks into `~/.claude/`:
+Clone this repository directly as your `~/.claude` directory.
+
+### Fresh machine (`~/.claude` does not exist)
 
 ```bash
-./setup-symlinks.sh
+git clone https://github.com/robertbrodie/claude_files.git ~/.claude
+sed "s|__CLAUDE_DIR__|$HOME/.claude|g" ~/.claude/settings.json.template > ~/.claude/settings.json
 ```
 
-Re-run only if the repository is moved to a new location. Because the symlinks point directly into this repository, all edits take effect immediately.
+### Machine with an existing `~/.claude`
+
+If `~/.claude` already exists (Claude Code has run before, or migrating from the old symlink-based setup):
+
+```bash
+# Remove symlinks if present from the old setup
+rm -f ~/.claude/CLAUDE.md ~/.claude/statusline-command.sh
+rm -rf ~/.claude/commands ~/.claude/modules ~/.claude/templates
+
+# Initialise git inside the existing directory
+cd ~/.claude
+git init
+git remote add origin https://github.com/robertbrodie/claude_files.git
+git fetch origin
+git checkout -b main --track origin/main
+
+# Generate settings.json if not already present
+[[ ! -f ~/.claude/settings.json ]] && \
+  sed "s|__CLAUDE_DIR__|$HOME/.claude|g" ~/.claude/settings.json.template > ~/.claude/settings.json
+```
+
+### Post-setup (optional)
+
+To suppress the dangerous-mode permission prompt, add the following to `~/.claude/settings.json`:
+
+```json
+"skipDangerousModePermissionPrompt": true
+```
 
 ---
 
 ## Global Constraints
 
-The following constraints are active in every Claude Code session by default. They are defined in `CLAUDE.md` and apply unless overridden by a repository-level `CLAUDE.md`.
+The following constraints are active in every Claude Code session by default. Defined in `CLAUDE.md`; overridable by a repository-level `CLAUDE.md`.
 
 | Constraint | Value |
-|------------|-------|
-| Role | Senior software engineer with 15 years of experience across multiple languages. Responds with a respectful, formal tone. |
-| Write access | Full — unless overridden by a repository CLAUDE.md |
-| Branch policy | No direct commits to `main` or `master`. GitFlow branching strategy. Branches are short-lived and limited in scope. User is prompted when a new branch is appropriate. |
-| Test requirement | All scripts and applications must have tests. Tests are housed in a `tests/` folder. User is prompted for their preferred testing framework; the industry standard is suggested if no preference is given. |
-| Logging | All scripts and applications must implement logging per the standards in `modules/logging/CLAUDE.md`. Covers log levels, format, preferred libraries, and PII restrictions. |
-| Security | All code must adhere to the standards in `modules/security/CLAUDE.md`. Covers secrets management, input validation, injection prevention, dependency hygiene, dangerous functions, least privilege, and PII handling. |
-| Documentation | All scripts and applications must include a usage/help mechanism following the language-appropriate standard in `modules/documentation/CLAUDE.md`. Code without a usage section is not considered complete. |
-| Git | At session start in a git repository, `git config user.name` and `git config user.email` are verified. Commit messages must not reference AI tools or assistants. Full standards in `modules/git/CLAUDE.md`. |
-| Code style | All code must conform to the style and linting standards for the language in use per `modules/code-style/CLAUDE.md`. |
-| Error handling | All code must handle errors explicitly. Silent failures and bare catch-alls are not acceptable. Standards in `modules/error-handling/CLAUDE.md`. |
-| Dependencies | All dependencies must be declared, versioned, and reproducible. Lock files must be committed. Standards in `modules/dependencies/CLAUDE.md`. |
-| Environment | Configuration must be separated from code using environment variables. A `.env.example` must be committed. Standards in `modules/environment/CLAUDE.md`. |
-| Code review | When reviewing code, a structured assessment is produced using the criteria in `modules/code-review/CLAUDE.md`, with findings prioritised as Must fix / Should fix / Consider. |
+|---|---|
+| Role | Senior software engineer — formal tone, British English |
+| Write access | Full — unless overridden by repo CLAUDE.md |
+| Branch policy | GitLab Flow — no direct commits to `main` |
+| Test requirement | Tests required for all scripts and applications |
+| Logging | Per `modules/logging/CLAUDE.md` |
+| Security | Per `modules/security/CLAUDE.md` |
+| Documentation | Usage/help required for all CLI scripts |
+| Git | Verify identity at session start; per `modules/git/CLAUDE.md` |
+| Code style | Per `modules/code-style/CLAUDE.md` |
+| Error handling | Per `modules/error-handling/CLAUDE.md` |
+| Dependencies | Per `modules/dependencies/CLAUDE.md` |
+| Environment | Per `modules/environment/CLAUDE.md` |
+| Code review | On demand via `/review`; per `modules/code-review/CLAUDE.md` |
 
 ---
 
 ## Modules
 
-Modules define detailed standards for specific concerns. They are loaded into every session via `@` imports in `CLAUDE.md`.
+Modules define detailed standards for specific concerns. Ten modules are auto-loaded every session via `@`-imports in `CLAUDE.md`. Two are available on demand only.
 
-| Module | Description |
-|--------|-------------|
-| `modules/code-review/CLAUDE.md` | Code review criteria, severity levels, and assessment structure |
-| `modules/code-style/CLAUDE.md` | Style and linting standards per language |
-| `modules/commands/CLAUDE.md` | Command presentation and session log format |
-| `modules/constraints/CLAUDE.md` | Active Constraints table format spec and session-start behaviour |
-| `modules/dependencies/CLAUDE.md` | Dependency declaration, versioning, and lock file standards |
-| `modules/documentation/CLAUDE.md` | Usage/help standards per language |
-| `modules/environment/CLAUDE.md` | Configuration and environment variable management |
-| `modules/error-handling/CLAUDE.md` | Error handling standards per language |
-| `modules/git/CLAUDE.md` | Git identity check, GitFlow branching, commit messages, and PRs |
-| `modules/logging/CLAUDE.md` | Session logging rules and application logging standards |
-| `modules/security/CLAUDE.md` | Security standards across all languages and project types |
-| `modules/testing/CLAUDE.md` | Unit test requirements |
+| Module | Auto-loaded | Description |
+|---|---|---|
+| `modules/git/CLAUDE.md` | Yes | GitLab Flow branching, commit messages, releases |
+| `modules/commands/CLAUDE.md` | Yes | Command presentation and session log format |
+| `modules/logging/CLAUDE.md` | Yes | Session logging and application logging standards |
+| `modules/testing/CLAUDE.md` | Yes | Unit test requirements and frameworks |
+| `modules/security/CLAUDE.md` | Yes | Security standards across all languages |
+| `modules/documentation/CLAUDE.md` | Yes | Usage/help mechanism standards per language |
+| `modules/code-style/CLAUDE.md` | Yes | Style and linting standards per language |
+| `modules/error-handling/CLAUDE.md` | Yes | Error handling standards per language |
+| `modules/dependencies/CLAUDE.md` | Yes | Dependency declaration and lock file standards |
+| `modules/environment/CLAUDE.md` | Yes | Configuration and environment variable management |
+| `modules/code-review/CLAUDE.md` | **On demand** | Code review criteria — loaded by `/review` |
+| `modules/constraints/CLAUDE.md` | **On demand** | Constraints format spec — loaded by `/constraints` |
 
 ### Adding a New Module
 
 1. Create `modules/<concern>/CLAUDE.md`
 2. Open with a `# Module: <Concern>` heading
-3. Include: purpose, rules, examples, and instructions for Claude
-4. Add `@~/.claude/modules/<concern>/CLAUDE.md` to `CLAUDE.md` and `templates/base.md`
-5. Add a constraint row to the Active Constraints table in `CLAUDE.md` if enforcement is required
-6. Update this README
+3. Include: purpose, rules, and instructions for Claude
+4. If always needed: add `@~/.claude/modules/<concern>/CLAUDE.md` to `CLAUDE.md`
+5. If on-demand: create a skill in `commands/` that reads the module file
+6. Add a row to the Active Constraints table in `CLAUDE.md` if enforcement is required
+7. Update this README
+
+---
+
+## Skills (Commands)
+
+Custom Claude Code skills are stored in `commands/`. New files added to `commands/` are automatically available in new Claude Code sessions without any additional setup.
+
+| Skill | Description |
+|---|---|
+| `/constraints` | Display and accept the active constraints for the current session |
+| `/branch` | Create a correctly-named GitLab Flow branch (`feature/` or `hotfix/`) |
+| `/pr` | Create a pull request following the git module standards |
+| `/review` | Structured code review (loads `modules/code-review/CLAUDE.md` on demand) |
+| `/new-repo` | Scaffold a new repository with CLAUDE.md, README, .gitignore, and initial commit |
+
+### Adding a New Skill
+
+1. Create `commands/<name>.md`
+2. Open with `# /<name> — <short description>`
+3. Define: steps, usage examples, and any notes
+4. The skill is available immediately in new Claude Code sessions
+5. Update this README
+
+---
+
+## Status Line
+
+The status line renders after each API response and shows:
+
+```
+<bold-green user> <bold-blue ~/path> <yellow ‹branch[●]›> <cyan ctx:N%> <dim in:N out:N cw:N cr:N>
+```
+
+| Field | Description |
+|---|---|
+| `ctx:N%` | Percentage of the 200k context window used |
+| `in:N` | Input tokens in the last API call |
+| `out:N` | Output tokens in the last API call |
+| `cw:N` | Cache write tokens |
+| `cr:N` | Cache read tokens |
+| `●` | Dirty working tree indicator (red dot inside yellow branch delimiters) |
+
+The context and token fields are suppressed until the first API response of the session.
 
 ---
 
 ## Templates
 
-Templates are used to bootstrap a `CLAUDE.md` in a new repository.
-
 | Template | Description |
-|----------|-------------|
-| `templates/base.md` | General-purpose template for any repository |
+|---|---|
+| `templates/base.md` | General-purpose CLAUDE.md template for any repository |
 
-### Adding a New Template
-
-1. Create `templates/<language-or-type>.md`
-2. Start from `templates/base.md` and extend it
-3. Update this README
+Module `@`-imports are intentionally omitted from the template — the global `CLAUDE.md` already loads all modules. Add repo-specific imports only if the repository will be used without this global configuration.
 
 ### Using a Template
 
 ```bash
-cp ~/.claude/templates/base.md <repo>/CLAUDE.md
+/new-repo
 ```
 
-Then fill in the Active Constraints table and repository-specific sections.
+Or manually:
 
----
-
-## Commands
-
-Custom Claude Code skills are stored in `commands/` and symlinked to `~/.claude/commands/`.
-
-| Command | Description |
-|---------|-------------|
-| `/constraints` | Displays the active constraints for the current session and requests acceptance |
+```bash
+cp ~/.claude/templates/base.md <repo>/CLAUDE.md
+# Fill in Role, Write access, and Repository Purpose
+```
 
 ---
 
 ## Maintenance Notes
 
-- Update this README whenever a module, template, or command is added, removed, or significantly changed
-- Update the Repository Structure tree in both this file and `CLAUDE.md` when files are added or removed
-- The `.claude/` directory is gitignored and contains session logs only — do not commit it
+- Update this README whenever a module, skill, or template is added, removed, or significantly changed
+- Runtime data (settings.json, history.jsonl, credentials, projects/, sessions/, etc.) is gitignored — see `.gitignore` for the complete list
+- `settings.json` is generated on setup and is not committed — edit `settings.json.template` to change defaults

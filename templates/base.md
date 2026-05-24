@@ -10,7 +10,7 @@ This file provides Claude with the context, constraints, and requirements for th
 |------------------|------------------------------|
 | Role             | <role>                       |
 | Write access     | <Full / specific limits>     |
-| Branch policy    | <policy or None>             |
+| Branch policy    | GitLab Flow — no direct commits to `main` |
 | Test requirement | <requirement or None>        |
 
 ---
@@ -32,44 +32,7 @@ This file provides Claude with the context, constraints, and requirements for th
 
 ---
 
-@~/.claude/modules/git/CLAUDE.md
-
----
-
-@~/.claude/modules/commands/CLAUDE.md
-
----
-
-@~/.claude/modules/logging/CLAUDE.md
-
----
-
-@~/.claude/modules/testing/CLAUDE.md
-
----
-
-@~/.claude/modules/security/CLAUDE.md
-
----
-
-@~/.claude/modules/documentation/CLAUDE.md
-
----
-
-@~/.claude/modules/code-style/CLAUDE.md
-
----
-
-@~/.claude/modules/error-handling/CLAUDE.md
-
----
-
-@~/.claude/modules/dependencies/CLAUDE.md
-
----
-
-@~/.claude/modules/environment/CLAUDE.md
-
----
-
-@~/.claude/modules/code-review/CLAUDE.md
+<!-- Module @-imports are intentionally omitted.
+     ~/.claude/CLAUDE.md loads all standard modules globally.
+     Add repo-specific @-imports below only if this repository
+     will be used without that global configuration. -->
